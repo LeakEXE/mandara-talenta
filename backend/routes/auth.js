@@ -78,7 +78,7 @@ router.post('/login', loginOutageLimiter, loginLimiter, loginAccountLimiter, asy
                 if (captchaResult.unavailable) {
                     console.error(`[hCaptcha] verification unavailable: ${captchaResult.reason}`);
                     return res.status(503).json({
-                        message: 'Login sedang tidak tersedia. Coba lagi nanti.',
+                        message: 'Login sedang tidak tersedia. Hubungi administrator.',
                         code: 'LOGIN_UNAVAILABLE'
                     });
                 }
