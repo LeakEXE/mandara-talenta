@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { auth, checkInputAccess, superAdminOnly, checkPermission } = require('../middleware/auth');
+const { auth, checkInputAccess, superAdminOnly, checkPermission, approverForScope } = require('../middleware/auth');
 const db = require('../config/database');
 const multer = require('multer');
 const { evidenceFileFilter, EVIDENCE_LIMITS, EVIDENCE_MAX_FILES } = require('../utils/evidenceUpload');
@@ -346,8 +346,8 @@ router.put('/:id', auth, withEvidenceUploadCleanup(upload.array('foto', EVIDENCE
     }
 });
 
-// Delete pelanggaran (superadmin only)
-router.delete('/:id', auth, superAdminOnly, async (req, res) => {
+// Delete pelanggaran (superadmin or staff with pelanggaran approval scope)
+router.delete('/:id', auth, approverForScope('pelanggaran'), async (req, res) => {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();

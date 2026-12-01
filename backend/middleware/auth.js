@@ -250,6 +250,30 @@ const approverFor = (paramName = 'type') => {
     };
 };
 
+// Fixed-scope gate for record operations that do not carry a type in their URL.
+// Superadmins and staff with the matching approval scope may delete records.
+const approverForScope = (scope) => {
+    return async (req, res, next) => {
+        try {
+            if (req.user.role === 'superadmin') {
+                return next();
+            }
+            if (!APPROVAL_TYPES.includes(scope) || req.user.role === 'siswa') {
+                return res.status(403).json({ message: `Anda tidak memiliki izin untuk mengelola data ${scope}.` });
+            }
+            const scopes = await getApprovalScopes(req.user.id);
+            if (!scopes.includes(scope)) {
+                return res.status(403).json({ message: `Anda tidak memiliki izin menyetujui pengajuan ${scope}.` });
+            }
+            req.approvalScopes = scopes;
+            next();
+        } catch (error) {
+            console.error('Error checking record approval scope:', error);
+            res.status(500).json({ message: 'Server error' });
+        }
+    };
+};
+
 const teacherOrSuperAdmin = (req, res, next) => {
     if (req.user.role !== 'superadmin' && req.user.role !== 'guru' && req.user.role !== 'pegawai') {
         return res.status(403).json({ message: 'Access denied. Teacher or Superadmin only.' });
@@ -351,4 +375,4 @@ const checkInputAccess = (jenisInput) => {
   };
 };
 
-module.exports = { auth, authForUploads, superAdminOnly, approverOnly, approverFor, getApprovalScopes, APPROVAL_TYPES, enforceCredentialsChanged, teacherOrSuperAdmin, teacherOnly, checkInputAccess, checkPermission };
+module.exports = { auth, authForUploads, superAdminOnly, approverOnly, approverFor, approverForScope, getApprovalScopes, APPROVAL_TYPES, enforceCredentialsChanged, teacherOrSuperAdmin, teacherOnly, checkInputAccess, checkPermission };

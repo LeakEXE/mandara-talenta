@@ -473,6 +473,7 @@ function InputPelanggaran() {
   };
 
   const showStaffIndex = userRole === 'superadmin' || canApprove;
+  const canDelete = userRole === 'superadmin' || canApprove;
 
   if (permissionLoading) {
     return <div className="loading"><div className="spinner"></div></div>;
@@ -508,7 +509,7 @@ function InputPelanggaran() {
       {(showStaffIndex && !showForm) && (
         <div style={{ marginBottom: '30px' }}>
           <h3 style={{ marginBottom: '15px', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}><ClipboardList size={18} /> Index Pelanggaran</h3>
-          {userRole === 'superadmin' && selectedIndexIds.length > 0 && (
+          {canDelete && selectedIndexIds.length > 0 && (
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '12px' }}>
               <span style={{ fontSize: '13px', color: '#666' }}>{selectedIndexIds.length} dipilih</span>
               <button
@@ -590,7 +591,7 @@ function InputPelanggaran() {
               <table className="table">
                 <thead>
                   <tr>
-                    {userRole === 'superadmin' && (
+                    {canDelete && (
                     <th>
                       <input
                         type="checkbox"
@@ -618,7 +619,7 @@ function InputPelanggaran() {
                 <tbody>
                   {filteredPelanggaran.map(item => (
                     <tr key={item.id}>
-                      {userRole === 'superadmin' && (
+                      {canDelete && (
                       <td>
                         <input
                           type="checkbox"
@@ -641,7 +642,7 @@ function InputPelanggaran() {
                         >
                           Edit
                         </button>
-                        {userRole === 'superadmin' && (
+                        {canDelete && (
                         <button
                           className="btn btn-danger"
                           onClick={() => handleDelete(item.id)}

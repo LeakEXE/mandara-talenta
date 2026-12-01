@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { auth, superAdminOnly } = require('../middleware/auth');
+const { auth, superAdminOnly, approverForScope } = require('../middleware/auth');
 const db = require('../config/database');
 const multer = require('multer');
 const { evidenceFileFilter, EVIDENCE_LIMITS, EVIDENCE_MAX_FILES, assertEvidenceRequired } = require('../utils/evidenceUpload');
@@ -584,8 +584,8 @@ router.put('/:id', auth, withEvidenceUploadCleanup(upload.array('foto', EVIDENCE
     }
 });
 
-// Delete prestasi (superadmin only)
-router.delete('/:id', auth, superAdminOnly, async (req, res) => {
+// Delete prestasi (superadmin or staff with prestasi approval scope)
+router.delete('/:id', auth, approverForScope('prestasi'), async (req, res) => {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();

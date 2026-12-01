@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { auth, superAdminOnly } = require('../middleware/auth');
+const { auth, superAdminOnly, approverForScope } = require('../middleware/auth');
 const db = require('../config/database');
 const multer = require('multer');
 const { evidenceFileFilter, EVIDENCE_LIMITS, EVIDENCE_MAX_FILES } = require('../utils/evidenceUpload');
@@ -344,8 +344,8 @@ router.put('/:id', auth, withEvidenceUploadCleanup(upload.array('foto', EVIDENCE
     }
 });
 
-// Delete kepanitiaan (superadmin only)
-router.delete('/:id', auth, superAdminOnly, async (req, res) => {
+// Delete kepanitiaan (superadmin or staff with kepanitiaan approval scope)
+router.delete('/:id', auth, approverForScope('kepanitiaan'), async (req, res) => {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
