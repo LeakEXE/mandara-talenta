@@ -495,6 +495,7 @@ function InputOrganisasi() {
   };
 
   const showStaffIndex = userRole === 'superadmin' || canApprove;
+  const canDelete = userRole === 'superadmin' || canApprove;
 
   if (checkingAccess) {
     return <div className="loading"><div className="spinner"></div></div>;
@@ -536,7 +537,7 @@ function InputOrganisasi() {
             <div className="loading"><div className="spinner"></div></div>
           ) : (
             <>
-          {userRole === 'superadmin' && selectedIndexIds.length > 0 && (
+          {canDelete && selectedIndexIds.length > 0 && (
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '12px' }}>
               <span style={{ fontSize: '13px', color: '#555' }}>{selectedIndexIds.length} dipilih</span>
               <button
@@ -614,7 +615,7 @@ function InputOrganisasi() {
               <table className="table">
                 <thead>
                   <tr>
-                    {userRole === 'superadmin' && (
+                    {canDelete && (
                     <th>
                       <input
                         type="checkbox"
@@ -637,7 +638,7 @@ function InputOrganisasi() {
                 <tbody>
                   {filteredOrganisasi.map(item => (
                     <tr key={item.id}>
-                      {userRole === 'superadmin' && (
+                      {canDelete && (
                       <td>
                         <input
                           type="checkbox"
@@ -661,7 +662,7 @@ function InputOrganisasi() {
                         >
                           Edit
                         </button>
-                        {userRole === 'superadmin' && (
+                        {canDelete && (
                         <button 
                           className="btn btn-danger" 
                           onClick={() => handleDelete(item.id)} 

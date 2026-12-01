@@ -794,6 +794,7 @@ function InputPrestasi() {
   }
 
   const showStaffIndex = userRole === 'superadmin' || canApprove;
+  const canDelete = userRole === 'superadmin' || canApprove;
 
   // Kelompok rows (same grup_lomba) collapse into one expandable entry.
   const groupedIndex = [];
@@ -822,7 +823,7 @@ function InputPrestasi() {
       setSelectedIndexIds(prev => [...new Set([...prev, ...ids])]);
     }
   };
-  const tableColCount = userRole === 'superadmin' ? 14 : 13;
+  const tableColCount = canDelete ? 14 : 13;
   const isKelompokEdit = editModal.editingItem?.kategori_lomba === 'kelompok' && !!editModal.editingItem?.grup_lomba;
 
   // Kelompok submissions (same grup_lomba) collapse into one history card.
@@ -868,7 +869,7 @@ function InputPrestasi() {
             <div className="loading"><div className="spinner"></div></div>
           ) : (
             <>
-            {userRole === 'superadmin' && selectedIndexIds.length > 0 && (
+            {canDelete && selectedIndexIds.length > 0 && (
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '13px' }}>{selectedIndexIds.length} dipilih</span>
                 <button
@@ -987,7 +988,7 @@ function InputPrestasi() {
               <table className="table">
                 <thead>
                   <tr>
-                    {userRole === 'superadmin' && (
+                    {canDelete && (
                     <th>
                       <input
                         type="checkbox"
@@ -1025,7 +1026,7 @@ function InputPrestasi() {
                       const item = group.members[0];
                       return (
                     <tr key={item.id}>
-                      {userRole === 'superadmin' && (
+                      {canDelete && (
                       <td>
                         <input
                           type="checkbox"
@@ -1048,7 +1049,7 @@ function InputPrestasi() {
                       <td>{getStatusBadge(item)}</td>
                       <td>
                         <button className="btn btn-info" onClick={() => handleEdit(item)} style={{ padding: '3px 8px', fontSize: '12px', marginRight: '5px' }}>Edit</button>
-                        {userRole === 'superadmin' && (<button className="btn btn-danger" onClick={() => handleDelete(item.id)} style={{ padding: '3px 8px', fontSize: '12px' }}>Hapus</button>)}
+                        {canDelete && (<button className="btn btn-danger" onClick={() => handleDelete(item.id)} style={{ padding: '3px 8px', fontSize: '12px' }}>Hapus</button>)}
                       </td>
                     </tr>
                       );
@@ -1062,7 +1063,7 @@ function InputPrestasi() {
                     return (
                       <>
                       <tr key={group.groupId} style={{ background: '#f0f6ff' }}>
-                        {userRole === 'superadmin' && (
+                        {canDelete && (
                         <td>
                           <input
                             type="checkbox"
@@ -1093,7 +1094,7 @@ function InputPrestasi() {
                         </td>
                         <td>
                           <button className="btn btn-info" onClick={() => handleEdit(first)} style={{ padding: '3px 8px', fontSize: '12px', marginRight: '5px' }}>Edit</button>
-                          {userRole === 'superadmin' && (<button className="btn btn-danger" onClick={() => handleDeleteGroup(members)} style={{ padding: '3px 8px', fontSize: '12px' }}>Hapus</button>)}
+                          {canDelete && (<button className="btn btn-danger" onClick={() => handleDeleteGroup(members)} style={{ padding: '3px 8px', fontSize: '12px' }}>Hapus</button>)}
                         </td>
                       </tr>
                       {expanded && (
